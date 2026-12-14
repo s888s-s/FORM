@@ -1,0 +1,66 @@
+# Dependencies and generated builds
+node_modules/
+.pnpm-store/
+dist/
+.vite/
+
+# Environment files and credentials; only the safe template may be committed
+.env*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+.aws/
+
+# OS and editor state
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+.codex/
+.agents/
+
+# Previous submissions and unused source material
+/FORMA-IDZ1/
+/SUBMISSION.md
+/REFLECTION.md
+/src/assets/workout-header.jpg
+/generated_images/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# Temporary outputs and test reports
+/outputs/
+/tmp/
+/temp/
+/backups/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+*.log
+*.tmp
+*.bak
+
+# Local user data and browser authentication state
+/local-data/
+/user-data/
+.auth/
+storage-state*.json
+*.storage-state.json
+localStorage*.json
+sessionStorage*.json
+forma.workout-history*.json
+forma.fitness-data*.json
+forma.local-accounts*.json
+forma.demo-session*.json
+forma.session-control*.json
