@@ -26,6 +26,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm audit --audit-level=high
+      - name: Verify real guest API permissions
+        run: node --input-type=module -e "import {verifyCloudAccess} from './scripts/cloud-check.mjs'; await verifyCloudAccess();"
       - run: pnpm build
       - run: npm install --prefix "$RUNNER_TEMP/forma-browser" --no-audit --no-fund --save-exact playwright@1.66.0
       - run: '"$RUNNER_TEMP/forma-browser/node_modules/.bin/playwright" install --with-deps chromium webkit'
