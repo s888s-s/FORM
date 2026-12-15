@@ -35,6 +35,7 @@ async function responsive(screen){for(const width of [320,390,768,1024,1280,1440
 async function saved(){await until(()=>row&&!page.isClosed());await page.locator('.cloud-status').waitFor({state:'hidden'});}
 async function login(){await button('Вход').click();await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Пароль',{exact:true}).fill(password);await button('Войти').click();await page.getByRole('navigation',{name:'Разделы FORMA'}).waitFor();}
 try{
+ await until(async()=>{try{return (await fetch(target,{signal:AbortSignal.timeout(1000)})).ok;}catch{return false;}});
  await page.goto(target);await button('Войти').waitFor();await responsive('login');
  await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Пароль',{exact:true}).fill('invalid-test-password');await button('Войти').click();await page.getByRole('alert').filter({hasText:'Проверьте email и пароль'}).waitFor();
  await button('Забыли пароль?').click();await button('Восстановить пароль').click();await page.getByRole('alert').filter({hasText:'Подождите'}).waitFor();assert.equal(await page.getByText('Если адрес зарегистрирован, письмо для восстановления отправлено.',{exact:true}).count(),0);
