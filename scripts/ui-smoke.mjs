@@ -32,7 +32,7 @@ await context.route(`${api}/**`,async route=>{
  return json(route,503,{message:'No external auth operation is permitted in UI fixture tests'});
 });
 const button=name=>page.getByRole('button',{name,exact:true});
-async function responsive(screen){for(const width of [320,390,768,1024,1280,1440]){await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${screen}: overflow at ${width}`);}}
+async function responsive(screen){for(const width of [320,390,768,1024,1280,1440]){await page.setViewportSize({width,height:1000});if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)){const details=await page.locator('body *').evaluateAll(nodes=>nodes.filter(n=>{const r=n.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1);}).slice(0,8).map(n=>({tag:n.tagName,class:String(n.className),width:n.getBoundingClientRect().width})));throw Error(`${screen}: overflow at ${width}: ${JSON.stringify(details)}`);}}}
 async function saved(){await until(()=>row&&!page.isClosed());await page.locator('.cloud-status').waitFor({state:'hidden'});}
 async function login(){await button('Вход').click();await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Пароль',{exact:true}).fill(password);await button('Войти').click();await page.getByRole('navigation',{name:'Разделы FORMA'}).waitFor();}
 try{
