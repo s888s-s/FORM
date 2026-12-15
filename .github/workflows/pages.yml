@@ -25,13 +25,26 @@ jobs:
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - run: pnpm audit --audit-level=high
       - run: pnpm build
+      - run: npm install --prefix "$RUNNER_TEMP/forma-browser" --no-audit --no-fund --save-exact playwright@1.66.0
+      - run: '"$RUNNER_TEMP/forma-browser/node_modules/.bin/playwright" install --with-deps chromium webkit'
+      - name: Check production UI before publishing
+        run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/forma-preview.log" 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          node scripts/ui-smoke.mjs
+        env:
+          UI_BASE_URL: http://127.0.0.1:4173/FORM/
+          UI_WEBKIT: '1'
+          FORMA_PLAYWRIGHT_MODULE: ${{ runner.temp }}/forma-browser/node_modules/playwright/index.mjs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: checks
     runs-on: ubuntu-latest
     permissions:
@@ -63,3 +76,7 @@ jobs:
           FORMA_PLAYWRIGHT_MODULE: ${{ runner.temp }}/forma-browser/node_modules/playwright/index.mjs
           SMOKE_TEST_EMAIL: ${{ secrets.SMOKE_TEST_EMAIL }}
           SMOKE_TEST_PASSWORD: ${{ secrets.SMOKE_TEST_PASSWORD }}
+          SMOKE_TEST_EMAIL_B: ${{ secrets.SMOKE_TEST_EMAIL_B }}
+          SMOKE_TEST_PASSWORD_B: ${{ secrets.SMOKE_TEST_PASSWORD_B }}
+          VITE_SUPABASE_URL: https://eikjvlfyomulahfhgats.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_YUnpEYf3PThm2XO3slDxuQ_CKotWn1X
