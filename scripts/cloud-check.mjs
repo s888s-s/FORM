@@ -11,7 +11,7 @@ export async function verifyCloudAccess(env=process.env) {
  const payload={fitness:freshAccount(),history:[]},fakeId=crypto.randomUUID();
  const endpoint=`/rest/v1/forma_workspaces?user_id=eq.${fakeId}`;
  for(const [method,path,body] of [['GET',`${endpoint}&select=user_id`],['POST','/rest/v1/forma_workspaces',{user_id:fakeId,payload}],['PATCH',endpoint,{payload}],['DELETE',endpoint],['POST','/rest/v1/rpc/forma_save_workspace',{expected_revision:0,mutation:crypto.randomUUID(),body:payload}]]){
-  const result=await request(path,{method,body});assert.ok([401,403].includes(result.status),`Guest ${method} must be denied`);
+  const result=await request(path,{method,body});assert.ok([401,403].includes(result.status),`Guest ${method} must be denied`);assert.equal(result.body?.code,'42501','Denial must come from database permissions, not an invalid API key');
  }
  console.log('PASS: real Supabase API denies guest SELECT, INSERT, UPDATE, DELETE and RPC');
  const pairs=[[env.SMOKE_TEST_EMAIL,env.SMOKE_TEST_PASSWORD],[env.SMOKE_TEST_EMAIL_B,env.SMOKE_TEST_PASSWORD_B]];
